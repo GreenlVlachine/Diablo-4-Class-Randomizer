@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diablo IV — Wheel of Fate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blood: #8B0000;
+    --blood-bright: #C41E3A;
+    --ember: #FF6B00;
+    --gold: #B8860B;
+    --gold-bright: #DAA520;
+    --ash: #2A2218;
+    --void: #0D0A08;
+    --bone: #D4C5A9;
+    --bone-dim: #8A7B65;
+    --stone: #1A1510;
+    --rune: #4A3728;
+    --glow-red: rgba(196,30,58,0.4);
+    --glow-gold: rgba(218,165,32,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--void);
+    color: var(--bone);
+    font-family: 'Crimson Text', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Parchment texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(139,0,0,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(139,0,0,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(26,21,16,0.9) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scanline/grain effect */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 3rem;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .header-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .header-ornament::before,
+  .header-ornament::after {
+    content: '';
+    flex: 1;
+    max-width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--blood-bright), transparent);
+  }
+
+  .skull-icon {
+    font-size: 1.4rem;
+    filter: drop-shadow(0 0 8px var(--blood-bright));
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 900;
+    color: var(--bone);
+    text-shadow: 0 0 30px var(--blood-bright), 0 0 60px rgba(139,0,0,0.5), 2px 2px 4px #000;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+  }
+
+  h1 span {
+    color: var(--blood-bright);
+  }
+
+  .subtitle {
+    font-family: 'Crimson Text', serif;
+    font-style: italic;
+    color: var(--bone-dim);
+    font-size: 1.1rem;
+    margin-top: 0.4rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* Main layout */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 800px) {
+    .main-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Wheel section */
+  .wheel-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .wheel-container {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* Decorative ring around wheel */
+  .wheel-ring {
+    position: absolute;
+    inset: -16px;
+    border-radius: 50%;
+    border: 2px solid var(--blood);
+    box-shadow: 0 0 20px var(--glow-red), inset 0 0 20px var(--glow-red), 0 0 60px rgba(139,0,0,0.2);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .wheel-ring::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(139,0,0,0.3);
+  }
+
+  /* Rune markers on the ring */
+  .rune-marker {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--blood-bright);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--blood-bright);
+    transform: translate(-50%, -50%);
+  }
+
+  canvas#wheel {
+    display: block;
+    width: 100%;
+    border-radius: 50%;
+    filter: drop-shadow(0 0 15px rgba(0,0,0,0.8));
+  }
+
+  /* Pointer */
+  .pointer-wrap {
+    position: absolute;
+    top: 50%;
+    right: -28px;
+    transform: translateY(-50%);
+    z-index: 10;
+  }
+
+  .pointer {
+    width: 0;
+    height: 0;
+    border-top: 18px solid transparent;
+    border-bottom: 18px solid transparent;
+    border-right: 36px solid var(--blood-bright);
+    filter: drop-shadow(0 0 8px var(--blood-bright)) drop-shadow(-2px 0 6px var(--blood));
+  }
+
+  /* Spin button */
+  .spin-btn {
+    font-family: 'Cinzel', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--bone);
+    background: linear-gradient(180deg, #3D0000 0%, #1A0000 50%, #0D0000 100%);
+    border: 1px solid var(--blood-bright);
+    padding: 0.85rem 3rem;
+    cursor: pointer;
+    position: relative;
+    clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0% 50%);
+    transition: all 0.2s;
+    text-shadow: 0 0 15px var(--blood-bright);
+  }
+
+  .spin-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #6B0000 0%, #3D0000 50%, #1A0000 100%);
+    box-shadow: 0 0 20px var(--glow-red), 0 0 40px rgba(139,0,0,0.3);
+    color: #fff;
+  }
+
+  .spin-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Result display */
+  .result-display {
+    width: 100%;
+    max-width: 480px;
+    min-height: 90px;
+    background: linear-gradient(135deg, #0D0A08 0%, #1A1510 100%);
+    border: 1px solid var(--blood);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 1.5rem;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .result-display::before,
+  .result-display::after {
+    content: '';
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-color: var(--gold);
+    border-style: solid;
+  }
+  .result-display::before { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
+  .result-display::after { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; }
+
+  .result-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--bone-dim);
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .result-class {
+    font-family: 'Cinzel', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    text-shadow: 0 0 20px var(--glow-gold), 0 0 40px rgba(218,165,32,0.3);
+    letter-spacing: 0.06em;
+    transition: all 0.3s;
+    min-height: 2rem;
+  }
+
+  .result-class.flash {
+    animation: resultFlash 0.6s ease-out;
+  }
+
+  @keyframes resultFlash {
+    0% { transform: scale(1.4); opacity: 0; color: #fff; text-shadow: 0 0 40px #fff, 0 0 80px var(--gold-bright); }
+    60% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  /* Sidebar / controls */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .panel {
+    background: linear-gradient(160deg, #0D0A08 0%, #14110D 100%);
+    border: 1px solid var(--rune);
+    padding: 1.2rem 1.4rem;
+    position: relative;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blood), transparent);
+  }
+
+  .panel-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--blood-bright);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .panel-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--blood), transparent);
+  }
+
+  /* Class list */
+  .class-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .class-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.6rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .class-item:hover {
+    background: rgba(139,0,0,0.1);
+    border-color: rgba(139,0,0,0.3);
+  }
+
+  .class-item.active {
+    background: rgba(139,0,0,0.15);
+    border-color: rgba(139,0,0,0.4);
+  }
+
+  .class-checkbox {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--bone-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    font-size: 10px;
+    color: var(--blood-bright);
+  }
+
+  .class-item.active .class-checkbox {
+    border-color: var(--blood-bright);
+    background: rgba(139,0,0,0.3);
+    box-shadow: 0 0 6px var(--glow-red);
+  }
+
+  .class-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .class-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--bone);
+    flex: 1;
+  }
+
+  .class-badge {
+    font-size: 0.65rem;
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 1px 5px;
+    opacity: 0.7;
+  }
+
+  .class-item.active .class-name {
+    color: #fff;
+  }
+
+  /* Select all / none */
+  .quick-btns {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+  }
+
+  .quick-btn {
+    flex: 1;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--bone-dim);
+    background: transparent;
+    border: 1px solid var(--rune);
+    padding: 0.4rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+
+  .quick-btn:hover {
+    border-color: var(--blood);
+    color: var(--bone);
+    background: rgba(139,0,0,0.1);
+  }
+
+  /* Active count */
+  .active-count {
+    font-family: 'Crimson Text', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--bone-dim);
+    text-align: center;
+    margin-top: 0.6rem;
+  }
+
+  .active-count span {
+    color: var(--blood-bright);
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  /* History */
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .history-list::-webkit-scrollbar { width: 4px; }
+  .history-list::-webkit-scrollbar-track { background: #0D0A08; }
+  .history-list::-webkit-scrollbar-thumb { background: var(--blood); }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    border-left: 2px solid transparent;
+    font-size: 0.88rem;
+    color: var(--bone-dim);
+    transition: all 0.15s;
+  }
+
+  .history-item:first-child {
+    border-left-color: var(--blood-bright);
+    color: var(--bone);
+  }
+
+  .history-num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    color: var(--bone-dim);
+    min-width: 18px;
+    opacity: 0.6;
+  }
+
+  .history-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .no-history {
+    font-style: italic;
+    color: var(--bone-dim);
+    font-size: 0.85rem;
+    opacity: 0.6;
+    padding: 0.3rem;
+  }
+
+  /* Decorative divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0.2rem 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rune);
+  }
+  .divider-glyph {
+    color: var(--blood);
+    font-size: 0.8rem;
+  }
+
+  /* Sound toggle */
+  .sound-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+  }
+
+  .sound-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    color: var(--bone-dim);
+    text-transform: uppercase;
+  }
+
+  .toggle-switch {
+    position: relative;
+    width: 42px;
+    height: 22px;
+    cursor: pointer;
+  }
+
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--ash);
+    border: 1px solid var(--rune);
+    transition: all 0.3s;
+  }
+
+  .toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    background: var(--bone-dim);
+    transition: all 0.3s;
+  }
+
+  .toggle-switch input:checked ~ .toggle-track {
+    background: rgba(139,0,0,0.3);
+    border-color: var(--blood-bright);
+    box-shadow: 0 0 8px var(--glow-red);
+  }
+
+  .toggle-switch input:checked ~ .toggle-thumb {
+    transform: translateX(20px);
+    background: var(--blood-bright);
+    box-shadow: 0 0 6px var(--blood-bright);
+  }
+
+  /* Wheel spin tick animation */
+  @keyframes rimPulse {
+    0%, 100% { box-shadow: 0 0 20px var(--glow-red), inset 0 0 20px var(--glow-red), 0 0 60px rgba(139,0,0,0.2); }
+    50% { box-shadow: 0 0 40px var(--glow-red), inset 0 0 40px var(--glow-red), 0 0 100px rgba(196,30,58,0.5); }
+  }
+
+  .wheel-ring.spinning {
+    animation: rimPulse 0.3s ease-in-out infinite;
+    border-color: var(--blood-bright);
+  }
+
+  /* Ember particles */
+  .ember {
+    position: fixed;
+    width: 3px;
+    height: 3px;
+    background: var(--ember);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: emberRise var(--dur) ease-out forwards;
+    box-shadow: 0 0 4px var(--ember);
+    z-index: 999;
+  }
+
+  @keyframes emberRise {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-ornament">
+      <span class="skull-icon">☽</span>
+      <h1>Diablo <span>IV</span></h1>
+      <span class="skull-icon">☾</span>
+    </div>
+    <p class="subtitle">Class Randomizer</p>
+  </header>
+
+  <div class="main-layout">
+    <!-- Wheel Section -->
+    <div class="wheel-section">
+      <div class="wheel-container" id="wheelWrap">
+        <div class="wheel-ring" id="wheelRing"></div>
+        <canvas id="wheel" width="480" height="480"></canvas>
+        <div class="pointer-wrap">
+          <div class="pointer"></div>
+        </div>
+      </div>
+
+      <button class="spin-btn" id="spinBtn" onclick="spinWheel()">⚔ INVOKE FATE ⚔</button>
+
+      <div class="result-display">
+        <div class="result-label">Your Destined Class</div>
+        <div class="result-class" id="resultClass">— Awaiting the Fates —</div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <!-- Class selection -->
+      <div class="panel">
+        <div class="panel-title">⚔ Classes of Sanctuary</div>
+        <div class="class-list" id="classList"></div>
+        <p class="active-count">
+          <span id="activeCount">0</span> classes on the wheel
+        </p>
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="selectAll()">All</button>
+          <button class="quick-btn" onclick="selectNone()">None</button>
+        </div>
+      </div>
+
+      <!-- Sound -->
+      <div class="panel">
+        <div class="panel-title">🔊 Sounds of Hell</div>
+        <div class="sound-toggle">
+          <span class="sound-label">Wheel Spin & Result</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="soundToggle" checked>
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="panel">
+        <div class="panel-title">📜 Chronicle of Fates</div>
+        <div class="history-list" id="historyList">
+          <div class="no-history">No fates have been cast yet...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer style="text-align:right; padding: 1.5rem 0 0.5rem; font-family:'Crimson Text',serif; font-style:italic; font-size:0.8rem; color: var(--bone-dim); opacity: 0.5;">
+  crafted by GreenMachine
+</footer>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const ALL_CLASSES = [
+  { name: 'Barbarian',    color: '#A11A08', textColor: '#FFB3A0', isNew: false },
+  { name: 'Druid',        color: '#B85509', textColor: '#FFE0B0', isNew: false },
+  { name: 'Necromancer',  color: '#1CC78C', textColor: '#D0FFF0', isNew: false },
+  { name: 'Rogue',        color: '#6D1BAB', textColor: '#E8CCFF', isNew: false },
+  { name: 'Sorcerer',     color: '#1C16A6', textColor: '#C0D8FF', isNew: false },
+  { name: 'Spiritborn',   color: '#0F9164', textColor: '#D0FFF0', isNew: false },
+  { name: 'Paladin',      color: '#BFBA19', textColor: '#FFE0B0', isNew: true  },
+  { name: 'Warlock',      color: '#E848D2', textColor: '#E8CCFF', isNew: true  },
+];
+
+let activeClasses = new Set(ALL_CLASSES.map(c => c.name));
+let spinHistory = [];
+let spinCounter = 0;
+let isSpinning = false;
+let currentAngle = 0;
+let audioCtx = null;
+
+// ─── AUDIO ───────────────────────────────────────────────────────────────────
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTick() {
+  if (!document.getElementById('soundToggle').checked) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(180 + Math.random() * 60, ctx.currentTime);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+    osc.start(); osc.stop(ctx.currentTime + 0.05);
+  } catch(e) {}
+}
+
+function playResult() {
+  if (!document.getElementById('soundToggle').checked) return;
+  try {
+    const ctx = getAudioCtx();
+    const t = ctx.currentTime;
+    // Low sinister drone
+    [55, 82, 110, 146].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 2.0);
+      osc.start(t); osc.stop(t + 2.0);
+    });
+    // Single low impact thud
+    const thud = ctx.createOscillator();
+    const thudGain = ctx.createGain();
+    thud.connect(thudGain); thudGain.connect(ctx.destination);
+    thud.type = 'sine';
+    thud.frequency.setValueAtTime(80, t);
+    thud.frequency.exponentialRampToValueAtTime(30, t + 0.3);
+    thudGain.gain.setValueAtTime(0.4, t);
+    thudGain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    thud.start(t); thud.stop(t + 0.4);
+  } catch(e) {}
+}
+
+function playSpinLoop(duration) {
+  if (!document.getElementById('soundToggle').checked) return;
+  try {
+    const ctx = getAudioCtx();
+    const noise = ctx.createBufferSource();
+    const buffer = ctx.createBuffer(1, ctx.sampleRate * (duration / 1000), ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.06;
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(400, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + duration / 1000);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration / 1000);
+    noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    noise.start(); noise.stop(ctx.currentTime + duration / 1000);
+  } catch(e) {}
+}
+
+// ─── EMBERS ──────────────────────────────────────────────────────────────────
+function spawnEmbers(x, y, count = 12) {
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'ember';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 40 + Math.random() * 80;
+    el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    el.style.setProperty('--dy', Math.sin(angle) * dist - 60 + 'px');
+    el.style.setProperty('--dur', 0.5 + Math.random() * 0.8 + 's');
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+  }
+}
+
+// ─── WHEEL DRAWING ────────────────────────────────────────────────────────────
+const canvas = document.getElementById('wheel');
+const ctx = canvas.getContext('2d');
+const SIZE = 480;
+const CX = SIZE / 2, CY = SIZE / 2, R = SIZE / 2 - 8;
+
+function drawWheel() {
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  const active = getActiveClasses();
+  const n = active.length;
+
+  if (n === 0) {
+    ctx.fillStyle = '#1A1510';
+    ctx.beginPath();
+    ctx.arc(CX, CY, R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8A7B65';
+    ctx.font = 'italic 18px "Crimson Text"';
+    ctx.textAlign = 'center';
+    ctx.fillText('Select at least one class', CX, CY);
+    return;
+  }
+
+  const sliceAngle = (Math.PI * 2) / n;
+
+  for (let i = 0; i < n; i++) {
+    const cls = active[i];
+    const startAngle = currentAngle + i * sliceAngle;
+    const endAngle = startAngle + sliceAngle;
+
+    // Slice fill
+    const grad = ctx.createRadialGradient(CX, CY, 0, CX, CY, R);
+    grad.addColorStop(0, shadeColor(cls.color, 60));
+    grad.addColorStop(0.6, cls.color);
+    grad.addColorStop(1, shadeColor(cls.color, -40));
+    ctx.beginPath();
+    ctx.moveTo(CX, CY);
+    ctx.arc(CX, CY, R, startAngle, endAngle);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Slice border
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Text
+    const midAngle = startAngle + sliceAngle / 2;
+    const textR = R * 0.65;
+    const tx = CX + Math.cos(midAngle) * textR;
+    const ty = CY + Math.sin(midAngle) * textR;
+
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(midAngle + Math.PI / 2);
+
+    const fontSize = n <= 3 ? 20 : n <= 5 ? 16 : 13;
+    ctx.font = `700 ${fontSize}px "Cinzel"`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Text shadow/glow
+    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+    ctx.shadowBlur = 6;
+    ctx.fillStyle = cls.textColor;
+    ctx.fillText(cls.name.toUpperCase(), 0, 0);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  // Center cap
+  const capGrad = ctx.createRadialGradient(CX, CY, 0, CX, CY, 30);
+  capGrad.addColorStop(0, '#2A1A0A');
+  capGrad.addColorStop(1, '#0D0A08');
+  ctx.beginPath();
+  ctx.arc(CX, CY, 28, 0, Math.PI * 2);
+  ctx.fillStyle = capGrad;
+  ctx.fill();
+  ctx.strokeStyle = '#8B0000';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Center skull glyph
+  ctx.fillStyle = '#C41E3A';
+  ctx.font = '18px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('✦', CX, CY);
+
+  // Outer rim
+  ctx.beginPath();
+  ctx.arc(CX, CY, R, 0, Math.PI * 2);
+  ctx.strokeStyle = '#8B0000';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+function shadeColor(hex, amount) {
+  const num = parseInt(hex.replace('#',''), 16);
+  const r = Math.min(255, Math.max(0, (num >> 16) + amount));
+  const g = Math.min(255, Math.max(0, ((num >> 8) & 0xFF) + amount));
+  const b = Math.min(255, Math.max(0, (num & 0xFF) + amount));
+  return `rgb(${r},${g},${b})`;
+}
+
+// ─── SPIN LOGIC ───────────────────────────────────────────────────────────────
+function spinWheel() {
+  if (isSpinning) return;
+  const active = getActiveClasses();
+  if (active.length < 2) {
+    alert('Select at least 2 classes to spin!');
+    return;
+  }
+
+  isSpinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('resultClass').textContent = '— Spinning... —';
+  document.getElementById('resultClass').className = 'result-class';
+  document.getElementById('wheelRing').classList.add('spinning');
+
+  const totalRotation = (Math.PI * 2) * (5 + Math.floor(Math.random() * 5)) + Math.random() * Math.PI * 2;
+  const duration = 3500 + Math.random() * 1500;
+  const startAngle = currentAngle;
+  const startTime = performance.now();
+
+  playSpinLoop(duration);
+
+  let lastTickAngle = currentAngle;
+  const sliceAngle = (Math.PI * 2) / active.length;
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = easeOutQuart(progress);
+    currentAngle = startAngle + totalRotation * eased;
+
+    // Tick sound
+    const tickDiff = Math.abs(currentAngle - lastTickAngle);
+    if (tickDiff >= sliceAngle) {
+      playTick();
+      lastTickAngle = currentAngle;
+    }
+
+    drawWheel();
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      finishSpin(active, totalRotation + startAngle);
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function easeOutQuart(t) {
+  return 1 - Math.pow(1 - t, 4);
+}
+
+function finishSpin(active, finalAngle) {
+  isSpinning = false;
+  document.getElementById('spinBtn').disabled = false;
+  document.getElementById('wheelRing').classList.remove('spinning');
+
+  // The pointer is at the right (3 o'clock position = angle 0)
+  // Find which slice is under the pointer
+  const sliceAngle = (Math.PI * 2) / active.length;
+  const normalizedAngle = (((-finalAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const index = Math.floor(normalizedAngle / sliceAngle) % active.length;
+  const winner = active[index];
+
+  // Result
+  const resultEl = document.getElementById('resultClass');
+  resultEl.textContent = winner.name.toUpperCase();
+  resultEl.style.color = winner.textColor;
+  resultEl.style.textShadow = `0 0 20px ${winner.color}, 0 0 40px ${winner.color}`;
+  void resultEl.offsetWidth;
+  resultEl.classList.add('flash');
+
+  // History
+  spinCounter++;
+  spinHistory.unshift({ name: winner.name, color: winner.color, textColor: winner.textColor, num: spinCounter });
+  if (spinHistory.length > 10) spinHistory.pop();
+  renderHistory();
+
+  // Embers
+  const btn = document.getElementById('spinBtn');
+  const rect = btn.getBoundingClientRect();
+  spawnEmbers(rect.left + rect.width / 2, rect.top, 20);
+
+  playResult();
+}
+
+// ─── CLASS LIST ───────────────────────────────────────────────────────────────
+function renderClassList() {
+  const container = document.getElementById('classList');
+  container.innerHTML = '';
+  ALL_CLASSES.forEach(cls => {
+    const isActive = activeClasses.has(cls.name);
+    const item = document.createElement('div');
+    item.className = 'class-item' + (isActive ? ' active' : '');
+    item.innerHTML = `
+      <div class="class-checkbox">${isActive ? '✦' : ''}</div>
+      <div class="class-dot" style="background:${cls.color}; box-shadow: 0 0 6px ${cls.color}"></div>
+      <span class="class-name">${cls.name}</span>
+      ${cls.isNew ? '<span class="class-badge">NEW</span>' : ''}
+    `;
+    item.onclick = () => toggleClass(cls.name);
+    container.appendChild(item);
+  });
+  document.getElementById('activeCount').textContent = activeClasses.size;
+  drawWheel();
+}
+
+function toggleClass(name) {
+  if (isSpinning) return;
+  if (activeClasses.has(name)) {
+    if (activeClasses.size <= 1) return;
+    activeClasses.delete(name);
+  } else {
+    activeClasses.add(name);
+  }
+  renderClassList();
+}
+
+function getActiveClasses() {
+  return ALL_CLASSES.filter(c => activeClasses.has(c.name));
+}
+
+function selectAll() {
+  ALL_CLASSES.forEach(c => activeClasses.add(c.name));
+  renderClassList();
+}
+
+function selectNone() {
+  activeClasses.clear();
+  ALL_CLASSES.slice(0, 1).forEach(c => activeClasses.add(c.name));
+  renderClassList();
+}
+
+function selectOriginal() {
+  activeClasses.clear();
+  ALL_CLASSES.filter(c => !c.isNew).forEach(c => activeClasses.add(c.name));
+  renderClassList();
+}
+
+function selectNew() {
+  activeClasses.clear();
+  ALL_CLASSES.filter(c => c.isNew).forEach(c => activeClasses.add(c.name));
+  if (activeClasses.size === 0) ALL_CLASSES.slice(0, 1).forEach(c => activeClasses.add(c.name));
+  renderClassList();
+}
+
+// ─── HISTORY ─────────────────────────────────────────────────────────────────
+function renderHistory() {
+  const container = document.getElementById('historyList');
+  if (spinHistory.length === 0) {
+    container.innerHTML = '<div class="no-history">No fates have been cast yet...</div>';
+    return;
+  }
+  container.innerHTML = spinHistory.map((h, i) => `
+    <div class="history-item">
+      <span class="history-num">#${h.num}</span>
+      <div class="history-dot" style="background:${h.color}"></div>
+      <span style="font-family:'Cinzel',serif;font-size:0.82rem;">${h.name}</span>
+    </div>
+  `).join('');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderClassList();
+renderHistory();
+</script>
+</body>
+</html>
